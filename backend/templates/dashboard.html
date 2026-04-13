@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SafeNotes Dashboard</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f6fb;
+        margin: 0;
+        padding: 0;
+        color: #222;
+      }
+      .page-container {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 20px;
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+      }
+      .header h1 {
+        margin: 0;
+        font-size: 32px;
+      }
+      .logout-link a {
+        text-decoration: none;
+        background: #1e3a8a;
+        color: white;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+
+      .logout-link a:hover {
+        background: #172f6d;
+      }
+      .card {
+        background: white;
+        border-radius: 14px;
+        padding: 24px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        margin-bottom: 24px;
+      }
+      h2 {
+        margin-top: 0;
+        margin-bottom: 18px;
+        font-size: 24px;
+      }
+      form {
+        margin: 0;
+      }
+      input[type="text"],
+      textarea {
+        width: 100%;
+        padding: 12px;
+        margin: 8px 0 16px 0;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        box-sizing: border-box;
+        font-size: 15px;
+      }
+      textarea {
+        min-height: 160px;
+        resize: vertical;
+      }
+      button {
+        background-color: #2563eb;
+        color: white;
+        padding: 10px 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      button:hover {
+        background-color: #1d4ed8;
+      }
+      .flash-messages {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 20px 0;
+      }
+      .flash-messages li {
+        background: #fef3c7;
+        color: #92400e;
+        padding: 12px 14px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+      }
+      .notes-header {
+        margin-top: 30px;
+        margin-bottom: 16px;
+      }
+      .note {
+        background-color: #f9fafb;
+        border: 1px solid #e5e7eb;
+        padding: 18px;
+        margin: 16px 0;
+        border-radius: 12px;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+      }
+      .note h3 {
+        margin-top: 0;
+        margin-bottom: 10px;
+        font-size: 22px;
+      }
+
+      .note p {
+        margin-bottom: 12px;
+        white-space: pre-wrap;
+      }
+      .note small {
+        color: #666;
+      }
+      .button-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 14px;
+      }
+      .button-group form {
+        margin: 0;
+      }
+      .empty-state {
+        color: #666;
+        font-style: italic;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-container">
+      <div class="header">
+        <h1>SafeNotes Dashboard</h1>
+        <div class="logout-link">
+          <a href="/logout">Logout</a>
+        </div>
+      </div>
+      {% with messages = get_flashed_messages() %} {% if messages %}
+      <ul class="flash-messages">
+        {% for message in messages %}
+        <li>{{ message }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %} {% endwith %}
+      <div class="card">
+        <h2>Create a New Note</h2>
+        <form method="POST" action="/dashboard">
+          <input type="text" name="title" placeholder="Note title" required />
+          <textarea
+            name="content"
+            placeholder="Write your note here..."
+            required
+          ></textarea>
+          <button type="submit">Add Note</button>
+        </form>
+      </div>
+      <div class="notes-header">
+        <h2>Your Notes</h2>
+      </div>
+      {% for note in notes %}
+      <div class="note">
+        <h3>{{ note['title'] }}</h3>
+        <p>{{ note['content'] }}</p>
+        <small>Created at: {{ note['created_at'] }}</small>
+
+        <div class="button-group">
+          <form method="POST" action="/delete_note/{{ note['id'] }}">
+            <button type="submit">Delete</button>
+          </form>
+
+          <form method="GET" action="/edit_note/{{ note['id'] }}">
+            <button type="submit">Edit</button>
+          </form>
+        </div>
+      </div>
+      {% else %}
+      <p class="empty-state">No notes yet.</p>
+      {% endfor %}
+    </div>
+  </body>
+</html>
